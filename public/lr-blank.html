@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lorry Receipt - AGC Xpress Private Limited</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @page {
+            size: A4;
+            margin: 8mm;
+        }
+
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            font-size: 11px;
+            color: #000;
+            background: #fff;
+        }
+
+        @media print {
+            body {
+                background: #fff;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .lr-page {
+                border: none;
+                box-shadow: none;
+                margin: 0;
+                padding: 0;
+            }
+        }
+
+        .no-print {
+            text-align: center;
+            padding: 16px 20px;
+            background: linear-gradient(135deg, #0a0039 0%, #1a1a4e 100%);
+            color: #fff;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+        }
+
+        .no-print .toolbar-text {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .no-print button {
+            color: #fff;
+            border: none;
+            padding: 11px 28px;
+            font-size: 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-print {
+            background: #3a7beb;
+        }
+        .btn-print:hover {
+            background: #2a65cc;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(58,123,235,0.4);
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, #e94560, #f80b0b);
+        }
+        .btn-download:hover {
+            background: linear-gradient(135deg, #c73a52, #d00a0a);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(233,69,96,0.4);
+        }
+
+        .btn-download.loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .btn-download .spinner {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        .btn-download.loading .spinner {
+            display: inline-block;
+        }
+
+        .btn-download.loading .btn-icon {
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .lr-page {
+            width: 210mm;
+            height: 297mm;
+            margin: 10px auto;
+            padding: 0;
+            background: #fff;
+            border: 1px solid #ccc;
+            overflow: hidden;
+        }
+
+        .lr-container {
+            border: 2px solid #000;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .lr-container > table:last-of-type {
+            /* Make the last table (caution/signature) push to bottom */
+        }
+
+        .remarks-section {
+            flex: 1;
+        }
+
+        .remarks-section table {
+            height: 100%;
+        }
+
+        .remarks-section table td {
+            vertical-align: top;
+        }
+
+        /* ===== HEADER SECTION ===== */
+        .header-row {
+            display: flex;
+            border-bottom: 2px solid #000;
+        }
+
+        .header-logo {
+            width: 130px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+            border-right: 1px solid #000;
+        }
+
+        .header-logo svg {
+            width: 110px;
+            height: auto;
+        }
+
+        .header-info {
+            flex: 1;
+            text-align: center;
+            padding: 6px 8px;
+            border-right: 1px solid #000;
+        }
+
+        .header-info .company-name {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+
+        .header-info .company-full {
+            font-size: 10px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .header-info .company-address {
+            font-size: 9px;
+            line-height: 1.4;
+        }
+
+        .header-info .company-gst-line {
+            font-size: 9px;
+            margin-top: 2px;
+        }
+
+        .header-cn-note {
+            width: 170px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 6px;
+        }
+
+        .header-cn-note .cn-title {
+            font-size: 9.5px;
+            font-weight: 700;
+            text-align: center;
+            border: 1px solid #000;
+            padding: 3px 8px;
+            margin-bottom: 4px;
+        }
+
+        .lr-serial {
+            font-size: 12px;
+            font-weight: 700;
+            color: #c00;
+            text-align: center;
+        }
+
+        /* ===== GST/PAN ROW ===== */
+        .info-row {
+            display: flex;
+            border-bottom: 1px solid #000;
+        }
+
+        .info-cell {
+            padding: 4px 6px;
+            border-right: 1px solid #000;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .info-cell:last-child {
+            border-right: none;
+        }
+
+        .info-cell .label {
+            font-weight: 700;
+            white-space: nowrap;
+            margin-right: 4px;
+        }
+
+        .info-cell .value {
+            min-width: 40px;
+            border-bottom: 1px dotted #999;
+            display: inline-block;
+            padding-bottom: 1px;
+            min-height: 12px;
+        }
+
+        /* ===== TABLE STYLES ===== */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table td, table th {
+            border: 1px solid #000;
+            padding: 3px 5px;
+            font-size: 10px;
+            vertical-align: top;
+        }
+
+        table th {
+            font-weight: 700;
+            background: transparent;
+            text-align: left;
+        }
+
+        .section-title {
+            text-align: center;
+            font-weight: 700;
+            font-size: 11px;
+            padding: 3px;
+            border-bottom: 1px solid #000;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .blank-field {
+            min-height: 16px;
+            display: inline-block;
+            min-width: 60px;
+        }
+
+        .blank-line {
+            border-bottom: 1px dotted #999;
+            min-height: 14px;
+            width: 100%;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .bold {
+            font-weight: 700;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .checkbox {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border: 1px solid #000;
+            margin: 0 2px;
+            vertical-align: middle;
+        }
+
+        .small-text {
+            font-size: 8.5px;
+        }
+
+        .footer-notice {
+            font-size: 8.5px;
+            line-height: 1.3;
+            padding: 4px 6px;
+        }
+
+        .booked-at {
+            font-weight: 700;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .caution-text {
+            font-size: 8.5px;
+            text-align: center;
+            font-weight: 600;
+            padding: 3px;
+        }
+
+        .disputes {
+            text-align: center;
+            font-weight: 700;
+            font-size: 11px;
+            padding: 4px;
+            border-top: 2px solid #000;
+        }
+
+        .w-half { width: 50%; }
+        .w-third { width: 33.33%; }
+        .w-quarter { width: 25%; }
+        .w-fifth { width: 20%; }
+        .w-sixth { width: 16.66%; }
+        .w-eighth { width: 12.5%; }
+
+        .row-flex {
+            display: flex;
+            border-bottom: 1px solid #000;
+        }
+
+        .cell {
+            border-right: 1px solid #000;
+            padding: 3px 5px;
+            font-size: 8px;
+        }
+
+        .cell:last-child {
+            border-right: none;
+        }
+
+        .cell .label {
+            font-weight: 700;
+            font-size: 7.5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="no-print">
+    <div class="toolbar-text">
+        📄 <strong>AGC Xpress — Blank Lorry Receipt (LR)</strong>
+    </div>
+    <button class="btn-print" onclick="window.print()">
+        🖨️ Print
+    </button>
+    <button class="btn-download" id="downloadBtn" onclick="downloadPDF()">
+        <span class="btn-icon">⬇️</span>
+        <span class="spinner"></span>
+        Download PDF (A4)
+    </button>
+</div>
+
+<div class="lr-page">
+    <div class="lr-container">
+
+        <!-- ===== HEADER ===== -->
+        <div class="header-row">
+            <div class="header-logo">
+                <!-- AGC Xpress Logo -->
+                <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="110" zoomAndPan="magnify" viewBox="41 2 97 46" height="40" preserveAspectRatio="xMidYMid meet" version="1.0"><defs><g/><clipPath id="2e5c62ec27"><path d="M 81 17 L 96.570312 17 L 96.570312 36 L 81 36 Z M 81 17 " clip-rule="nonzero"/></clipPath><clipPath id="1234ec56e0"><rect x="0" width="97" y="0" height="46"/></clipPath><clipPath id="cf2beb5ea9"><path d="M 93 15 L 129 15 L 129 24 L 93 24 Z M 93 15 " clip-rule="nonzero"/></clipPath><clipPath id="6bbd1848d3"><path d="M 90.175781 10.84375 L 122.335938 1.660156 L 128.664062 23.820312 L 96.5 33 Z M 90.175781 10.84375 " clip-rule="nonzero"/></clipPath><clipPath id="ccb1f4785c"><path d="M 90.175781 10.84375 L 122.335938 1.660156 L 128.664062 23.820312 L 96.5 33 Z M 90.175781 10.84375 " clip-rule="nonzero"/></clipPath><clipPath id="41a061f605"><path d="M 93 1 L 123 1 L 123 22 L 93 22 Z M 93 1 " clip-rule="nonzero"/></clipPath><clipPath id="e7f54381b2"><path d="M 90.175781 10.84375 L 122.335938 1.660156 L 128.664062 23.820312 L 96.5 33 Z M 90.175781 10.84375 " clip-rule="nonzero"/></clipPath><clipPath id="462a3abb7e"><path d="M 90.175781 10.84375 L 122.335938 1.660156 L 128.664062 23.820312 L 96.5 33 Z M 90.175781 10.84375 " clip-rule="nonzero"/></clipPath><clipPath id="1c21dd0453"><path d="M 79.78125 45.335938 L 83.71875 45.335938 L 83.71875 49.269531 L 79.78125 49.269531 Z M 79.78125 45.335938 " clip-rule="nonzero"/></clipPath><clipPath id="f34b2e8a6b"><path d="M 81.75 45.335938 C 80.660156 45.335938 79.78125 46.214844 79.78125 47.304688 C 79.78125 48.390625 80.660156 49.269531 81.75 49.269531 C 82.835938 49.269531 83.71875 48.390625 83.71875 47.304688 C 83.71875 46.214844 82.835938 45.335938 81.75 45.335938 Z M 81.75 45.335938 " clip-rule="nonzero"/></clipPath><clipPath id="0f1a1a1cca"><path d="M 0.78125 0.335938 L 4.71875 0.335938 L 4.71875 4.269531 L 0.78125 4.269531 Z M 0.78125 0.335938 " clip-rule="nonzero"/></clipPath><clipPath id="b2a0e43662"><path d="M 2.75 0.335938 C 1.660156 0.335938 0.78125 1.214844 0.78125 2.304688 C 0.78125 3.390625 1.660156 4.269531 2.75 4.269531 C 3.835938 4.269531 4.71875 3.390625 4.71875 2.304688 C 4.71875 1.214844 3.835938 0.335938 2.75 0.335938 Z M 2.75 0.335938 " clip-rule="nonzero"/></clipPath><clipPath id="e095147f76"><rect x="0" width="5" y="0" height="5"/></clipPath><clipPath id="8eee3de3e6"><path d="M 0.429688 4 L 16 4 L 16 19 L 0.429688 19 Z M 0.429688 4 " clip-rule="nonzero"/></clipPath><clipPath id="b30f8038b2"><rect x="0" width="48" y="0" height="23"/></clipPath></defs><g transform="matrix(1, 0, 0, 1, 41, 9)"><g clip-path="url(#1234ec56e0)"><g fill="#0a0039" fill-opacity="1"><g transform="translate(0.785057, 35.485329)"><g><path d="M 5.03125 0 L 0.3125 0 L 5.40625 -9.25 L 0.578125 -17.84375 L 5.375 -17.84375 L 8.46875 -11.96875 L 8.828125 -11.96875 L 11.9375 -17.84375 L 16.59375 -17.84375 L 11.90625 -9.25 L 16.859375 0 L 12.09375 0 L 8.71875 -6.515625 L 8.34375 -6.515625 Z M 5.03125 0 "/></g></g></g><g fill="#0a0039" fill-opacity="1"><g transform="translate(16.267062, 35.485329)"><g><path d="M 2.578125 7.234375 L 2.578125 -17.84375 L 7.0625 -17.84375 L 7.0625 -15.515625 L 7.390625 -15.453125 C 7.921875 -16.359375 8.628906 -17.039062 9.515625 -17.5 C 10.398438 -17.957031 11.4375 -18.1875 12.625 -18.1875 C 14.0625 -18.1875 15.316406 -17.847656 16.390625 -17.171875 C 17.460938 -16.492188 18.296875 -15.457031 18.890625 -14.0625 C 19.492188 -12.675781 19.796875 -10.960938 19.796875 -8.921875 C 19.796875 -6.878906 19.476562 -5.164062 18.84375 -3.78125 C 18.207031 -2.40625 17.328125 -1.375 16.203125 -0.6875 C 15.085938 0 13.796875 0.34375 12.328125 0.34375 C 11.210938 0.34375 10.25 0.15625 9.4375 -0.21875 C 8.632812 -0.59375 7.953125 -1.171875 7.390625 -1.953125 L 7.0625 -1.890625 L 7.0625 7.234375 Z M 11.078125 -3.46875 C 12.421875 -3.46875 13.4375 -3.898438 14.125 -4.765625 C 14.8125 -5.640625 15.15625 -7.023438 15.15625 -8.921875 C 15.15625 -10.804688 14.8125 -12.1875 14.125 -13.0625 C 13.4375 -13.945312 12.421875 -14.390625 11.078125 -14.390625 C 9.828125 -14.390625 8.832031 -13.9375 8.09375 -13.03125 C 7.363281 -12.125 7 -10.753906 7 -8.921875 C 7 -7.097656 7.363281 -5.734375 8.09375 -4.828125 C 8.832031 -3.921875 9.828125 -3.46875 11.078125 -3.46875 Z M 11.078125 -3.46875 "/></g></g></g><g fill="#0a0039" fill-opacity="1"><g transform="translate(35.957228, 35.485329)"><g><path d="M 2.578125 0 L 2.578125 -17.84375 L 6.921875 -17.84375 L 6.921875 -15.1875 L 7.265625 -15.125 C 7.691406 -16.125 8.253906 -16.851562 8.953125 -17.3125 C 9.660156 -17.78125 10.515625 -18.015625 11.515625 -18.015625 C 12.535156 -18.015625 13.304688 -17.84375 13.828125 -17.5 L 13.078125 -13.625 L 12.734375 -13.5625 C 12.441406 -13.675781 12.160156 -13.757812 11.890625 -13.8125 C 11.617188 -13.875 11.289062 -13.90625 10.90625 -13.90625 C 9.65625 -13.90625 8.703125 -13.460938 8.046875 -12.578125 C 7.390625 -11.703125 7.0625 -10.289062 7.0625 -8.34375 L 7.0625 0 Z M 2.578125 0 "/></g></g></g><g fill="#0a0039" fill-opacity="1"><g transform="translate(48.266929, 35.485329)"><g><path d="M 17.640625 -7.90625 L 6.171875 -7.90625 C 6.296875 -6.351562 6.734375 -5.222656 7.484375 -4.515625 C 8.242188 -3.816406 9.273438 -3.46875 10.578125 -3.46875 C 11.609375 -3.46875 12.441406 -3.65625 13.078125 -4.03125 C 13.710938 -4.414062 14.222656 -5 14.609375 -5.78125 L 14.953125 -5.78125 L 17.921875 -3.875 C 17.347656 -2.613281 16.472656 -1.59375 15.296875 -0.8125 C 14.117188 -0.0390625 12.546875 0.34375 10.578125 0.34375 C 8.734375 0.34375 7.140625 -0.00390625 5.796875 -0.703125 C 4.453125 -1.410156 3.414062 -2.457031 2.6875 -3.84375 C 1.96875 -5.226562 1.609375 -6.921875 1.609375 -8.921875 C 1.609375 -10.941406 1.988281 -12.648438 2.75 -14.046875 C 3.519531 -15.441406 4.554688 -16.476562 5.859375 -17.15625 C 7.160156 -17.84375 8.628906 -18.1875 10.265625 -18.1875 C 12.785156 -18.1875 14.71875 -17.515625 16.0625 -16.171875 C 17.40625 -14.835938 18.078125 -12.878906 18.078125 -10.296875 C 18.078125 -9.359375 18.046875 -8.628906 17.984375 -8.109375 Z M 13.78125 -10.8125 C 13.738281 -12.164062 13.421875 -13.148438 12.828125 -13.765625 C 12.242188 -14.390625 11.390625 -14.703125 10.265625 -14.703125 C 7.992188 -14.703125 6.660156 -13.40625 6.265625 -10.8125 Z M 13.78125 -10.8125 "/></g></g></g><g fill="#0a0039" fill-opacity="1"><g transform="translate(65.98249, 35.485329)"><g><path d="M 8.34375 0.34375 C 7.125 0.34375 6.007812 0.203125 5 -0.078125 C 3.988281 -0.367188 3.125 -0.765625 2.40625 -1.265625 C 1.6875 -1.765625 1.15625 -2.34375 0.8125 -3 L 3.296875 -5.6875 L 3.640625 -5.6875 C 4.234375 -4.882812 4.929688 -4.28125 5.734375 -3.875 C 6.546875 -3.476562 7.425781 -3.28125 8.375 -3.28125 C 9.25 -3.28125 9.90625 -3.4375 10.34375 -3.75 C 10.789062 -4.0625 11.015625 -4.507812 11.015625 -5.09375 C 11.015625 -5.550781 10.851562 -5.929688 10.53125 -6.234375 C 10.21875 -6.546875 9.707031 -6.785156 9 -6.953125 L 6.640625 -7.53125 C 4.867188 -7.945312 3.570312 -8.585938 2.75 -9.453125 C 1.9375 -10.328125 1.53125 -11.429688 1.53125 -12.765625 C 1.53125 -13.878906 1.8125 -14.84375 2.375 -15.65625 C 2.945312 -16.476562 3.75 -17.101562 4.78125 -17.53125 C 5.8125 -17.96875 7.007812 -18.1875 8.375 -18.1875 C 9.988281 -18.1875 11.320312 -17.953125 12.375 -17.484375 C 13.4375 -17.023438 14.265625 -16.40625 14.859375 -15.625 L 12.453125 -13.046875 L 12.140625 -13.046875 C 11.640625 -13.609375 11.078125 -14.015625 10.453125 -14.265625 C 9.835938 -14.523438 9.144531 -14.65625 8.375 -14.65625 C 6.613281 -14.65625 5.734375 -14.109375 5.734375 -13.015625 C 5.734375 -12.546875 5.894531 -12.164062 6.21875 -11.875 C 6.550781 -11.582031 7.132812 -11.347656 7.96875 -11.171875 L 10.15625 -10.6875 C 11.96875 -10.289062 13.289062 -9.664062 14.125 -8.8125 C 14.96875 -7.957031 15.390625 -6.804688 15.390625 -5.359375 C 15.390625 -4.222656 15.109375 -3.222656 14.546875 -2.359375 C 13.984375 -1.492188 13.171875 -0.828125 12.109375 -0.359375 C 11.054688 0.109375 9.800781 0.34375 8.34375 0.34375 Z M 8.34375 0.34375 "/></g></g></g><g clip-path="url(#2e5c62ec27)"><g fill="#f80b0b" fill-opacity="1"><g transform="translate(80.75293, 35.485329)"><g><path d="M 8.34375 0.34375 C 7.125 0.34375 6.007812 0.203125 5 -0.078125 C 3.988281 -0.367188 3.125 -0.765625 2.40625 -1.265625 C 1.6875 -1.765625 1.15625 -2.34375 0.8125 -3 L 3.296875 -5.6875 L 3.640625 -5.6875 C 4.234375 -4.882812 4.929688 -4.28125 5.734375 -3.875 C 6.546875 -3.476562 7.425781 -3.28125 8.375 -3.28125 C 9.25 -3.28125 9.90625 -3.4375 10.34375 -3.75 C 10.789062 -4.0625 11.015625 -4.507812 11.015625 -5.09375 C 11.015625 -5.550781 10.851562 -5.929688 10.53125 -6.234375 C 10.21875 -6.546875 9.707031 -6.785156 9 -6.953125 L 6.640625 -7.53125 C 4.867188 -7.945312 3.570312 -8.585938 2.75 -9.453125 C 1.9375 -10.328125 1.53125 -11.429688 1.53125 -12.765625 C 1.53125 -13.878906 1.8125 -14.84375 2.375 -15.65625 C 2.945312 -16.476562 3.75 -17.101562 4.78125 -17.53125 C 5.8125 -17.96875 7.007812 -18.1875 8.375 -18.1875 C 9.988281 -18.1875 11.320312 -17.953125 12.375 -17.484375 C 13.4375 -17.023438 14.265625 -16.40625 14.859375 -15.625 L 12.453125 -13.046875 L 12.140625 -13.046875 C 11.640625 -13.609375 11.078125 -14.015625 10.453125 -14.265625 C 9.835938 -14.523438 9.144531 -14.65625 8.375 -14.65625 C 6.613281 -14.65625 5.734375 -14.109375 5.734375 -13.015625 C 5.734375 -12.546875 5.894531 -12.164062 6.21875 -11.875 C 6.550781 -11.582031 7.132812 -11.347656 7.96875 -11.171875 L 10.15625 -10.6875 C 11.96875 -10.289062 13.289062 -9.664062 14.125 -8.8125 C 14.96875 -7.957031 15.390625 -6.804688 15.390625 -5.359375 C 15.390625 -4.222656 15.109375 -3.222656 14.546875 -2.359375 C 13.984375 -1.492188 13.171875 -0.828125 12.109375 -0.359375 C 11.054688 0.109375 9.800781 0.34375 8.34375 0.34375 Z M 8.34375 0.34375 "/></g></g></g></g></g></g><g clip-path="url(#cf2beb5ea9)"><g clip-path="url(#6bbd1848d3)"><g clip-path="url(#ccb1f4785c)"><path fill="#3a7beb" d="M 128.710938 23.695312 L 93.910156 23.878906 L 118.535156 16.039062 C 121.652344 15.046875 125.039062 16.464844 126.523438 19.382812 Z M 128.710938 23.695312 " fill-opacity="1" fill-rule="nonzero"/></g></g></g><g clip-path="url(#41a061f605)"><g clip-path="url(#e7f54381b2)"><g clip-path="url(#462a3abb7e)"><path fill="#f80b0b" d="M 121.902344 1.785156 L 122.605469 6.832031 C 123.039062 9.933594 121.164062 12.886719 118.171875 13.808594 L 93.234375 21.515625 Z M 121.902344 1.785156 " fill-opacity="1" fill-rule="nonzero"/></g></g></g><g clip-path="url(#1c21dd0453)"><g clip-path="url(#f34b2e8a6b)"><g transform="matrix(1, 0, 0, 1, 79, 45)"><g clip-path="url(#e095147f76)"><g clip-path="url(#0f1a1a1cca)"><g clip-path="url(#b2a0e43662)"><path fill="#3a7beb" d="M 0.78125 0.335938 L 4.71875 0.335938 L 4.71875 4.269531 L 0.78125 4.269531 Z M 0.78125 0.335938 " fill-opacity="1" fill-rule="nonzero"/></g></g></g></g></g></g><g transform="matrix(1, 0, 0, 1, 42, 5)"><g clip-path="url(#b30f8038b2)"><g clip-path="url(#8eee3de3e6)"><g fill="#3a7beb" fill-opacity="1"><g transform="translate(0.582695, 18.494641)"><g><path d="M 10.53125 0 L 9.96875 -1.90625 L 5.21875 -1.90625 L 4.640625 0 L 0.203125 0 L 5.140625 -13.546875 L 10.203125 -13.546875 L 15.140625 0 Z M 6.125 -4.9375 L 9.0625 -4.9375 L 7.640625 -9.765625 L 7.5625 -9.765625 Z M 6.125 -4.9375 "/></g></g></g></g><g fill="#3a7beb" fill-opacity="1"><g transform="translate(15.903786, 18.494641)"><g><path d="M 8.265625 -13.78125 C 9.566406 -13.78125 10.734375 -13.582031 11.765625 -13.1875 C 12.804688 -12.789062 13.628906 -12.207031 14.234375 -11.4375 C 14.847656 -10.675781 15.15625 -9.742188 15.15625 -8.640625 L 11 -8.640625 C 11 -9.203125 10.75 -9.65625 10.25 -10 C 9.757812 -10.351562 9.160156 -10.53125 8.453125 -10.53125 C 7.421875 -10.53125 6.640625 -10.257812 6.109375 -9.71875 C 5.585938 -9.175781 5.328125 -8.40625 5.328125 -7.40625 L 5.328125 -6.140625 C 5.328125 -5.140625 5.585938 -4.367188 6.109375 -3.828125 C 6.640625 -3.285156 7.421875 -3.015625 8.453125 -3.015625 C 9.160156 -3.015625 9.757812 -3.179688 10.25 -3.515625 C 10.75 -3.847656 11 -4.273438 11 -4.796875 L 7.9375 -4.796875 L 7.9375 -7.5625 L 15.15625 -7.5625 L 15.15625 0 L 12.921875 0 L 12.484375 -1.34375 C 11.242188 -0.289062 9.628906 0.234375 7.640625 0.234375 C 5.390625 0.234375 3.703125 -0.347656 2.578125 -1.515625 C 1.453125 -2.691406 0.890625 -4.441406 0.890625 -6.765625 C 0.890625 -9.066406 1.523438 -10.8125 2.796875 -12 C 4.078125 -13.1875 5.898438 -13.78125 8.265625 -13.78125 Z M 8.265625 -13.78125 "/></g></g></g><g fill="#3a7beb" fill-opacity="1"><g transform="translate(32.30799, 18.494641)"><g><path d="M 7.921875 -13.78125 C 9.921875 -13.78125 11.503906 -13.273438 12.671875 -12.265625 C 13.847656 -11.265625 14.4375 -9.832031 14.4375 -7.96875 L 10.28125 -7.96875 C 10.28125 -8.757812 10.070312 -9.382812 9.65625 -9.84375 C 9.238281 -10.300781 8.648438 -10.53125 7.890625 -10.53125 C 7.015625 -10.53125 6.367188 -10.253906 5.953125 -9.703125 C 5.535156 -9.148438 5.328125 -8.382812 5.328125 -7.40625 L 5.328125 -6.140625 C 5.328125 -5.171875 5.535156 -4.40625 5.953125 -3.84375 C 6.367188 -3.289062 7.003906 -3.015625 7.859375 -3.015625 C 8.691406 -3.015625 9.328125 -3.226562 9.765625 -3.65625 C 10.203125 -4.09375 10.421875 -4.707031 10.421875 -5.5 L 14.4375 -5.5 C 14.4375 -3.644531 13.867188 -2.222656 12.734375 -1.234375 C 11.597656 -0.253906 9.992188 0.234375 7.921875 0.234375 C 5.609375 0.234375 3.859375 -0.351562 2.671875 -1.53125 C 1.484375 -2.71875 0.890625 -4.460938 0.890625 -6.765625 C 0.890625 -9.078125 1.484375 -10.820312 2.671875 -12 C 3.859375 -13.1875 5.609375 -13.78125 7.921875 -13.78125 Z M 7.921875 -13.78125 "/></g></g></g></g></g></svg>
+            </div>
+
+            <div class="header-info">
+                <div class="company-name">AGC Xpress Private Limited</div>
+                <div class="company-full">AGC XPRESS PRIVATE LIMITED</div>
+                <div class="company-address">
+                    Office No. 405/A, Barcode, Haveli, Pune,<br>
+                    Pimpri Chinchwad (M Corp.), Maharashtra – 412105<br>
+                    GSTIN/UIN : 27ABECA9411H1ZP<br>
+                    State Name : Maharashtra &nbsp;&nbsp; State Code : 27
+                </div>
+            </div>
+
+            <div class="header-cn-note">
+                <div class="cn-title">Non Negotiable Goods Consignment Note</div>
+                <div style="font-size: 7px; color: #666; margin-top: 4px;">Serial No.</div>
+                <div class="lr-serial">______________</div>
+            </div>
+        </div>
+
+        <!-- ===== GST / PAN / CUSTOMER REF ROW ===== -->
+        <div class="info-row">
+            <div class="info-cell" style="flex: 2;">
+                <span class="label">GST NO:</span> <span class="value" style="min-width: 110px;">27ABECA9411H1ZP</span>
+            </div>
+            <div class="info-cell" style="flex: 1.5;">
+                <span class="label">PAN NO:</span> <span class="value" style="min-width: 80px;">ABECA9411H</span>
+            </div>
+            <div class="info-cell" style="flex: 1.5;">
+                <span class="label">Customer Ref.No.:</span> <span class="value"></span>
+            </div>
+            <div class="info-cell" style="flex: 2;">
+                <span class="label">LR No:</span> <span class="value" style="min-width: 100px;"></span>
+            </div>
+        </div>
+
+        <!-- ===== FROM / TO / DATE / BRANCH ===== -->
+        <div class="info-row">
+            <div class="info-cell" style="flex: 1.5;">
+                <span class="label">From :</span> <span class="value" style="min-width: 80px;"></span>
+            </div>
+            <div class="info-cell" style="flex: 1.5;">
+                <span class="label">To :</span> <span class="value" style="min-width: 80px;"></span>
+            </div>
+            <div class="info-cell" style="flex: 2;">
+                <span class="label">Date :</span> <span class="value" style="min-width: 100px;"></span>
+            </div>
+            <div class="info-cell" style="flex: 2;">
+                <span class="label">Issuing Branch :</span> <span class="value" style="min-width: 80px;"></span>
+            </div>
+        </div>
+
+        <!-- ===== CONSIGNOR COPY + BARCODE AREA ===== -->
+        <div class="info-row" style="min-height: 32px;">
+            <div class="info-cell" style="flex: 3; justify-content: center;">
+                <span class="bold" style="font-size: 9px;">CONSIGNOR COPY</span>
+            </div>
+            <div class="info-cell" style="flex: 4; justify-content: center;">
+                <span class="booked-at">BOOKED AT OWNER RISK</span>
+            </div>
+        </div>
+
+        <!-- ===== CONSIGNOR & CONSIGNEE DETAILS ===== -->
+        <table>
+            <tr>
+                <td style="width: 50%; padding: 5px 6px;">
+                    <div class="bold" style="margin-bottom: 3px;">Consignor's Name and Address:-</div>
+                    <div class="blank-line"></div>
+                    <div class="blank-line"></div>
+                    <div class="blank-line"></div>
+                </td>
+                <td style="width: 50%; padding: 5px 6px;">
+                    <div class="bold" style="margin-bottom: 3px;">Consignee's Name and Address:-</div>
+                    <div class="blank-line"></div>
+                    <div class="blank-line"></div>
+                    <div class="blank-line"></div>
+                </td>
+            </tr>
+        </table>
+
+        <!-- ===== GST, E-WAY, INVOICE DETAILS ROWS ===== -->
+        <table>
+            <tr>
+                <td style="width: 25%;"><span class="bold">GST NO:</span> <span class="blank-field"></span></td>
+                <td style="width: 25%;"><span class="bold">Mob No:</span> <span class="blank-field"></span></td>
+                <td style="width: 25%;"><span class="bold">GST No:</span> <span class="blank-field"></span></td>
+                <td style="width: 25%;"><span class="bold">Mob No:</span> <span class="blank-field"></span></td>
+            </tr>
+        </table>
+
+        <table>
+            <tr>
+                <td style="width: 30%;"><span class="bold">E-way Bill No:</span> <span class="blank-field"></span></td>
+                <td style="width: 12%;">
+                    <span class="bold">FTL</span> [<span class="checkbox"></span>]
+                    &nbsp;<span class="bold">PTL</span> [<span class="checkbox"></span>]
+                </td>
+                <td style="width: 28%;"><span class="bold">Inv No:</span> <span class="blank-field"></span></td>
+                <td style="width: 30%; text-align: right;"><span class="bold">Ps.</span></td>
+            </tr>
+            <tr>
+                <td><span class="bold">E-way Bill Date:</span> <span class="blank-field"></span></td>
+                <td colspan="1"><span class="bold">Inv Date :</span></td>
+                <td colspan="2"><span class="bold">Inv Value:</span> <span class="blank-field"></span></td>
+            </tr>
+            <tr>
+                <td><span class="bold">E-way Expiry Date:</span> <span class="blank-field"></span></td>
+                <td colspan="3">
+                    <span class="bold">GST PAYABLE BY</span> &nbsp;
+                    Consignor [&nbsp;&nbsp;] &nbsp; Consignee [&nbsp;&nbsp;] &nbsp; Transport [&nbsp;&nbsp;]
+                    &nbsp;&nbsp;&nbsp;&nbsp;
+                    <span class="bold">BILLING TYPE :</span> TBB [<span class="checkbox"></span>]
+                </td>
+            </tr>
+        </table>
+
+        <!-- ===== VEHICLE & DELIVERY DETAILS ===== -->
+        <table>
+            <tr>
+                <td style="width: 20%;"><span class="bold">Vehicle No</span></td>
+                <td style="width: 25%;"><span class="blank-field"></span></td>
+                <td style="width: 25%;"><span class="bold">Expected Collection Date</span></td>
+                <td style="width: 30%;"><span class="blank-field"></span></td>
+            </tr>
+            <tr>
+                <td rowspan="2"><span class="bold">Driver Name:</span><br><span class="blank-field"></span></td>
+                <td rowspan="2"><span class="bold">Driver No:</span><br><span class="blank-field"></span></td>
+                <td><span class="bold">Vehicle In at Origin</span></td>
+                <td><span class="bold">Vehicle Out at Origin</span></td>
+            </tr>
+            <tr>
+                <td><span class="blank-field"></span></td>
+                <td><span class="blank-field"></span></td>
+            </tr>
+            <tr>
+                <td><span class="bold">Vehicle Type</span></td>
+                <td><span class="blank-field"></span></td>
+                <td><span class="bold">Expected Delivery Date & Time</span></td>
+                <td><span class="blank-field"></span></td>
+            </tr>
+            <tr>
+                <td colspan="2"><span class="bold">Movement Type :</span> <span class="blank-field"></span></td>
+                <td><span class="bold">Vehicle In at Destination</span></td>
+                <td><span class="bold">Vehicle Out at Destination</span></td>
+            </tr>
+            <tr>
+                <td colspan="2"><span class="bold">Service Type :</span> <span class="blank-field"></span></td>
+                <td><span class="blank-field"></span></td>
+                <td><span class="blank-field"></span></td>
+            </tr>
+        </table>
+
+        <!-- ===== PACKAGES TABLE ===== -->
+        <table>
+            <tr style="background: transparent;">
+                <th style="width: 10%; text-align: center;">Total Packages</th>
+                <th style="width: 12%; text-align: center;">Package Type</th>
+                <th style="width: 10%; text-align: center;">Length</th>
+                <th style="width: 10%; text-align: center;">Width</th>
+                <th style="width: 10%; text-align: center;">Height</th>
+                <th style="width: 10%; text-align: center;">Volume</th>
+                <th style="width: 14%; text-align: center;">Actual Weight</th>
+                <th style="width: 14%; text-align: center;">Chargeable Weight</th>
+            </tr>
+            <tr style="height: 22px;">
+                <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+            </tr>
+            <tr style="height: 22px;">
+                <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+            </tr>
+            <tr style="height: 22px;">
+                <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+            </tr>
+            <tr style="height: 22px;">
+                <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+            </tr>
+        </table>
+
+        <!-- ===== SAID TO CONTAIN ===== -->
+        <table>
+            <tr>
+                <td colspan="8" style="min-height: 28px; padding: 5px 6px;">
+                    <span class="bold">Said To Contain (Description) :</span>
+                    <span class="blank-line"></span>
+                </td>
+            </tr>
+        </table>
+
+        <!-- ===== INSURANCE / NOTICE / REMARKS ===== -->
+        <div class="remarks-section">
+        <table>
+            <tr>
+                <td style="width: 35%; vertical-align: top; padding: 5px 6px;">
+                    <div class="bold" style="margin-bottom: 5px;">Remarks:</div>
+                    <div class="blank-line"></div>
+                    <div class="blank-line"></div>
+                    <div class="blank-line"></div>
+                    <div class="blank-line"></div>
+                </td>
+                <td style="width: 30%; vertical-align: top; padding: 5px 6px;">
+                    <div class="bold" style="margin-bottom: 3px; text-align: center;">INSURANCE</div>
+                    <div class="footer-notice">
+                        This Consignor has stated that he has
+                        insured the consignment with /not insured
+                        the consignment.<br>
+                        Company ________________<br>
+                        Policy No _______ Date _______<br>
+                        Amount--- Risk--- Code No---
+                    </div>
+                </td>
+                <td style="width: 35%; vertical-align: top; padding: 5px 6px;">
+                    <div class="bold" style="margin-bottom: 3px; text-align: center;">NOTICE</div>
+                    <div class="footer-notice">
+                        The Consignment covered by this Lorry
+                        Receipt shall be stored at the
+                        destination under the control of the
+                        transport operator and shall be
+                        delivered to or to the Order of the
+                        Consignee Bank whose name is
+                        mentioned in the Lorry Receipt,it will
+                        under no circumstances be delivered to
+                        anyone without the written
+                        authority from the Consignee bank or
+                        its order endorsed on the Consignee.
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        </div><!-- /remarks-section -->
+
+        <!-- ===== CAUTION + SIGNATURE ===== -->
+        <table>
+            <tr>
+                <td style="width: 40%; vertical-align: top; padding: 5px 6px;">
+                    <div class="bold text-center" style="margin-bottom: 3px;">Caution</div>
+                    <div class="small-text" style="text-align: center; line-height: 1.4;">
+                        This consignment will not be detained, diverted, re-routed or re-booked without
+                        Consignee Bank's written permission will be delivered at the destination.
+                    </div>
+                </td>
+                <td style="width: 30%; vertical-align: top; padding: 5px 6px;">
+                    <div class="small-text" style="line-height: 1.5;">
+                        I Hereby agree to the terms & conditions<br>
+                        printed overleaf<br><br>
+                        <span class="bold">Consignor's Signature</span>
+                    </div>
+                </td>
+                <td style="width: 30%; vertical-align: top; padding: 5px 6px;">
+                    <div style="font-size: 8px; line-height: 1.8;">
+                        <span class="bold">Receiver's Name :</span><br>
+                        <span class="bold">Contact No :</span><br>
+                        <span class="bold">Date & Time :</span><br>
+                        <span class="bold">Stamp :</span>
+                    </div>
+                    <div style="text-align: right; margin-top: 5px;">
+                        <span class="bold">Sign :</span>
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <!-- ===== DISPUTES FOOTER ===== -->
+        <div class="disputes">
+            All Disputes Subject to Pune Jurisdiction Only
+        </div>
+
+    </div><!-- /lr-container -->
+</div><!-- /lr-page -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+    function downloadPDF() {
+        const btn = document.getElementById('downloadBtn');
+        btn.classList.add('loading');
+
+        const element = document.querySelector('.lr-page');
+
+        // A4 in mm: 210 x 297
+        const a4W = 210;
+        const a4H = 297;
+
+        html2canvas(element, {
+            scale: 4,
+            useCORS: true,
+            allowTaint: true,
+            backgroundColor: '#ffffff',
+            logging: false,
+            width: element.scrollWidth,
+            height: element.scrollHeight
+        }).then(function(canvas) {
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({
+                orientation: 'portrait',
+                unit: 'mm',
+                format: 'a4'
+            });
+
+            const imgData = canvas.toDataURL('image/png', 1.0);
+
+            // Fill the entire A4 page edge-to-edge
+            pdf.addImage(imgData, 'PNG', 0, 0, a4W, a4H);
+            pdf.save('AGC_Xpress_Blank_LR.pdf');
+
+            btn.classList.remove('loading');
+        }).catch(function(err) {
+            console.error('PDF Error:', err);
+            btn.classList.remove('loading');
+            alert('Error generating PDF. Please use Ctrl+P > Save as PDF instead.');
+        });
+    }
+</script>
+
+</body>
+</html>
